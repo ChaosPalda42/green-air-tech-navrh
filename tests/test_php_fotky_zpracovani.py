@@ -131,15 +131,21 @@ def beh(tmp_path_factory, limit: str) -> dict:
         # stdout a rozbilo JSON, který brána čte.
         ["php", "-d", "memory_limit=" + limit, "-d", "display_errors=stderr",
          str(program), str(kam), str(tmp)],
-        capture_output=True, text=True, timeout=120,
+        capture_output=True, timeout=120,
     )
+    # Bajty, ne text: hlášku z GD doprovází výpis zásobníku a v něm je
+    # obsah obrázku, tedy syrové bajty. S `text=True` na nich spadne
+    # dekódování dřív, než se brána vůbec na výsledek podívá — a spadne
+    # jinde, než kde je chyba (na jiné verzi libpng, než máme my).
+    vypis = hotovo.stdout.decode("utf-8", "replace")
+    chyby = hotovo.stderr.decode("utf-8", "replace")
     if hotovo.returncode != 0:
         raise AssertionError(
             f"PHP spadlo při memory_limit={limit} (fatální chyba z paměti se "
             "nedá odchytit, zákazník dostane 500): "
-            + (hotovo.stderr or hotovo.stdout).strip()[-600:]
+            + (chyby or vypis).strip()[-600:]
         )
-    return json.loads(hotovo.stdout)
+    return json.loads(vypis)
 
 
 @pytest.fixture(scope="module")
