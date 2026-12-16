@@ -75,8 +75,7 @@
       "telefon": "+420 736 532 311",
       "telefonHref": "+420736532311",
       "email": "zdenek.bauska@greenairtech.cz",
-      "inicialy": "ZB",
-      "vyrez": { "zoom": 115, "x": 0, "y": 0 }
+      "inicialy": "ZB"
     },
     {
       "id": "jan-rezac",
@@ -84,7 +83,8 @@
       "telefon": "+420 736 532 316",
       "telefonHref": "+420736532316",
       "email": "jan.rezac@greenairtech.cz",
-      "inicialy": "JŘ"
+      "inicialy": "JŘ",
+      "vyrez": { "zoom": 118, "x": -1, "y": -9 }
     },
     {
       "id": "radek-tyla",
@@ -92,8 +92,7 @@
       "telefon": "+420 736 532 319",
       "telefonHref": "+420736532319",
       "email": "radek.tyla@greenairtech.cz",
-      "inicialy": "RT",
-      "vyrez": { "zoom": 115, "x": 0, "y": 0 }
+      "inicialy": "RT"
     },
     {
       "id": "denisa-jandova",
@@ -101,7 +100,8 @@
       "telefon": "+420 720 253 436",
       "telefonHref": "+420720253436",
       "email": "denisa.jandova@greenairtech.cz",
-      "inicialy": "DJ"
+      "inicialy": "DJ",
+      "vyrez": { "zoom": 122, "x": -5, "y": -11 }
     },
     {
       "id": "jonas-benak",

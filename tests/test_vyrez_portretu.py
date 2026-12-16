@@ -42,8 +42,24 @@ KOREN = Path(__file__).resolve().parents[1]
 JMENO = "cms-store"
 MOJE = {"normalizeVyrez", "jeVychoziVyrez", "stylVyrezu", "setVyrez", "getVyrez", "mergeVyrezy"}
 
-# Komu se výřez nastavil v datech (oba portréty s odříznutou bradou).
-S_VYREZEM = {"radek-tyla", "zdenek-bauska"}
+# Komu je výřez nastavený, se ČTE Z DAT, ne ze seznamu tady. Správce si výřezy
+# v administraci mění (12/2026 je přenastavil ze dvou lidí na jiné dva) a brána
+# má měřit, že nastavený výřez dojde do stránky a nenastavený nic nepřipíše —
+# ne to, kdo zrovna jaký má. Jména v seznamu by znamenala úpravu brány po každé
+# klientově změně, a to je přesně ta úprava, která bránu časem obrousí.
+def vyrezy_z_dat(strom: str = "data/site.json") -> dict[str, dict]:
+    site = json.loads((KOREN / strom).read_text("utf8"))
+    return {
+        o["id"]: o["vyrez"] for o in site["lide"]
+        if isinstance(o.get("vyrez"), dict) and o["vyrez"].get("zoom", 100) != 100
+    }
+
+
+def php_pole(vyrez: dict) -> str:
+    """Výřez jako PHP literál — jen tři celá čísla, nic z dat se nepřenáší."""
+    return "['zoom' => %d, 'x' => %d, 'y' => %d]" % (
+        int(vyrez["zoom"]), int(vyrez.get("x", 0)), int(vyrez.get("y", 0))
+    )
 
 
 def php(program: str) -> str:
@@ -115,39 +131,41 @@ def test_vstup_se_nemeni(vysledky):
 
 def test_vyrez_je_v_obou_stromech_dat():
     """Data ukázky a ostrého webu se nesmí rozejít, jinak padne bajtová shoda."""
-    for strom in ("data/site.json", "web/data/site.json"):
-        site = json.loads((KOREN / strom).read_text("utf8"))
-        nalezene = {
-            o["id"] for o in site["lide"]
-            if isinstance(o.get("vyrez"), dict) and o["vyrez"].get("zoom", 100) != 100
-        }
-        assert nalezene == S_VYREZEM, f"{strom}: výřez má {sorted(nalezene)}"
+    ukazka = vyrezy_z_dat("data/site.json")
+    ostry = vyrezy_z_dat("web/data/site.json")
+    assert ukazka == ostry, (
+        "stromy dat se rozešly: ukázka "
+        f"{sorted(ukazka)} vs. ostrý web {sorted(ostry)}"
+    )
+    assert ukazka, "v datech není ani jeden výřez — brána by neměřila nic"
 
 
 def test_vykreslena_karta_nese_vyrez(stranka_tymu):
     """Měří se vykreslená stránka: co prohlížeč dostane, ne co se volá."""
-    ocekavany = php(r"""
-require '{KOREN}/web/app/Jadro/Autoload.php';
-echo App\Obsah\StavVyrezu::styl(['zoom' => 115, 'x' => 0, 'y' => 0]);
-""").strip()
-    assert ocekavany != "", "StavVyrezu::styl nic nevrátil"
-
+    vyrezy = vyrezy_z_dat()
     karty = re.findall(r'<img[^>]*class="portret"[^>]*>', stranka_tymu)
     assert len(karty) >= 7, f"na stránce je jen {len(karty)} portrétů"
     se_stylem = [k for k in karty if "style=" in k]
-    assert len(se_stylem) == len(S_VYREZEM), \
-        f"styl má {len(se_stylem)} portrétů, čekáme {len(S_VYREZEM)}"
-    for img in se_stylem:
-        assert f'style="{ocekavany}"' in img, f"jiný styl: {img[:160]}"
-    for id_osoby in S_VYREZEM:
-        assert any(f"portret-{id_osoby}" in k and "style=" in k for k in karty), \
-            f"{id_osoby} výřez nedostal"
+    assert len(se_stylem) == len(vyrezy), \
+        f"styl má {len(se_stylem)} portrétů, v datech je {len(vyrezy)} výřezů"
+
+    for id_osoby, vyrez in vyrezy.items():
+        ocekavany = php(
+            "require '{KOREN}/web/app/Jadro/Autoload.php';"
+            "echo App\\Obsah\\StavVyrezu::styl(" + php_pole(vyrez) + ");"
+        ).strip()
+        assert ocekavany != "", f"StavVyrezu::styl nic nevrátil pro {id_osoby}"
+        moje = [k for k in karty if f"portret-{id_osoby}" in k]
+        assert moje, f"{id_osoby} na stránce není"
+        assert f'style="{ocekavany}"' in moje[0], \
+            f"{id_osoby} má jiný styl: {moje[0][:160]}"
 
 
 def test_portret_bez_vyrezu_zadny_styl_nedostane(stranka_tymu):
     """Výchozí výřez nesmí do HTML připsat nic — jinak se rozejdou bajty."""
+    vyrezy = vyrezy_z_dat()
     for img in re.findall(r'<img[^>]*class="portret"[^>]*>', stranka_tymu):
-        if any(f"portret-{i}" in img for i in S_VYREZEM):
+        if any(f"portret-{i}" in img for i in vyrezy):
             continue
         assert "style=" not in img, f"portrét bez výřezu má styl: {img[:160]}"
 

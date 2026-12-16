@@ -45,6 +45,12 @@ final class Layout
         return htmlspecialchars($s, ENT_COMPAT | ENT_SUBSTITUTE, 'UTF-8', false);
     }
 
+    /** Název firmy na konec věty; zrcadlí vetou() v src/templates/layout.mjs. */
+    public static function vetou(string $nazev): string
+    {
+        return rtrim($nazev, '.') . '.';
+    }
+
     private static function ikona(string $n, array $volby = []): string
     {
         return Ikony::ikona($n, $volby);
@@ -239,7 +245,7 @@ final class Layout
       </div>
     </div>
     <div class="paticka-dole">
-      <span>© ' . date('Y') . ' ' . $f['nazev'] . '. ' . $ctx->t('footer.prava') . '</span>
+      <span>© ' . date('Y') . ' ' . self::vetou($f['nazev']) . ' ' . $ctx->t('footer.prava') . '</span>
       ' . $ukazka . '
       <a href="' . $ctx->odkazKoren('administrace.html') . '" class="paticka-admin">' . $ctx->tServer('footer.administrace') . '</a>
     </div>

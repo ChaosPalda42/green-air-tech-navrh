@@ -19,6 +19,16 @@ const KLIC_NAV = {
 
 const SPOLECNE = ["onas", "novinky", "kariera", "kontakt"];
 
+/** Název firmy na konec věty: „s.r.o." už tečku má, druhá je překlep.
+
+   Patička skládá „© rok NÁZEV. Všechna práva vyhrazena." a u každé firmy,
+   jejíž forma končí tečkou (s.r.o., a.s., spol. s r.o.), z toho vyšlo
+   „s.r.o..". Tečku proto doplňuje jen tam, kde chybí; PHP dělá totéž
+   (web/app/Sablony/Layout.php::vetou), ať patička vyjde na stejné bajty. */
+function vetou(nazev) {
+  return String(nazev).replace(/\.+$/, "") + ".";
+}
+
 /** Hlavička s logem, menu, telefonem a přepínačem jazyků. */
 function hlavicka(ctx) {
   const { t, odkaz, aktivni, site, lang, jazykOdkaz, vetev, odkazVetve } = ctx;
@@ -187,7 +197,7 @@ function paticka(ctx) {
       </div>
     </div>
     <div class="paticka-dole">
-      <span>© ${new Date().getFullYear()} ${site.firma.nazev}. ${t("footer.prava")}</span>
+      <span>© ${new Date().getFullYear()} ${vetou(site.firma.nazev)} ${t("footer.prava")}</span>
       <span class="paticka-ukazka">${t("footer.ukazka")}</span>
       <a href="${odkazKoren("administrace.html")}" class="paticka-admin">${t("footer.administrace")}</a>
     </div>
