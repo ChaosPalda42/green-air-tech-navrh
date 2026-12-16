@@ -308,3 +308,29 @@ vypadala, že má „2026" dvakrát proti lokální jednou — rozdíl byl jen v
 PHP přidává řádek `GAT_STAV` s `updatedAt`. Sedí.
 
 Drobnost na příště: v patičce je „© 2026" a za dva týdny bude ročník starý.
+
+## 16. 12. 2026 — Výřezy do dat, tečka v patičce, nasazeno (`b88010c`)
+
+Výřezy z ostré administrace jsou v obou stromech dat (Řezáč 118/−1/−9,
+Jandová 122/−5/−11; Bauškovi a Týlovi správce výřez zrušil). Bez toho by se
+nastavení ztratilo při příští výměně obsahu.
+
+Brána C-034 teď čte **z dat**, komu je výřez nastavený, místo ze seznamu jmen.
+Důvod stojí za zapamatování i jinde: brána měla měřit, že nastavený výřez dojde
+do vykreslené stránky a nenastavený nic nepřipíše — ne kdo zrovna jaký výřez má.
+Seznam jmen znamenal úpravu brány po každé klientově změně ořezu, a brána, která
+se upravuje pokaždé, když se změní data, přestane být bránou.
+
+Patička skládala „© rok NÁZEV. …" a u „s.r.o." z toho vyšlo „s.r.o..". Tečku
+doplňuje `vetou()` jen tam, kde chybí — dvojče v `layout.mjs` i `Layout.php`.
+
+Ověřeno červeně: s rozbitým `styl()` brána výřezu spadne, při rozejití stromů
+dat o jedno procento spadne taky, a s rozbitým PHP dvojčetem `vetou()` vypíše
+bajtová shoda stránek přesně ten rozdíl v patičce.
+
+Nasazeno na ostrý web (`app/Sablony/Layout.php`, `data/site.json`): serverové
+kopie před výměnou bajtově odpovídaly předchozímu commitu, po výměně 2 ze 2
+odpovídají HEAD, živé stránky CZ/EN/DE vracejí 200, dvojitá tečka nikde a
+výřezy ve vykreslené stránce sedí na bajt s ukázkou.
+
+Oprava včerejší poznámky: rok v patičce **není** natvrdo, počítá se z data.
