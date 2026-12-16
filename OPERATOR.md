@@ -288,3 +288,23 @@ zapamatování, protože se můžou vrátit jinde:
   jsem nenašel jak.
 - Fotil dřív, než se stránka po `scroll` dokreslila, a vracel bílý obrázek. Po
   nahlášení z toho nedělá verdikt, ale vrátí „nevím" — což je správně.
+
+## 16. 12. 2026 — Odznak 2027 je na ostrém webu, certifikát obnoven
+
+Milnet obnovil certifikát (Let's Encrypt, vystaven 16. 12. 06:51 UTC, platí do
+16. 3. 2027) a odblokoval naši pevnou adresu. SFTP znovu prochází.
+
+Před nahráním jsem ověřil, že serverové kopie všech devíti souborů bajtově
+odpovídají stavu **před** odznakem (`32fed66~1`) — mezitím tam nikdo nic
+nepřepsal. Nahráno atomicky (`.nove` → `chmod 640` → `rename`), stažením zpátky
+ověřeno 9 z 9 bajtově proti HEAD.
+
+Živě: `/o-nas.html`, `/en/o-nas.html`, `/de/o-nas.html` vracejí 200 a všechny tři
+mají odznak s otiskem `?v=da7c75c1` (stejný jako lokálně), obrázek 200 a
+186 069 bajtů, titulek „Spolehlivá firma 2027" ve všech jazycích.
+
+Poznámka k ověřování roků: `grep -c` počítá **řádky**, ne výskyty. Živá stránka
+vypadala, že má „2026" dvakrát proti lokální jednou — rozdíl byl jen v tom, že
+PHP přidává řádek `GAT_STAV` s `updatedAt`. Sedí.
+
+Drobnost na příště: v patičce je „© 2026" a za dva týdny bude ročník starý.
