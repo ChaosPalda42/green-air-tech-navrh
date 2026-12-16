@@ -334,3 +334,36 @@ odpovídají HEAD, živé stránky CZ/EN/DE vracejí 200, dvojitá tečka nikde 
 výřezy ve vykreslené stránce sedí na bajt s ukázkou.
 
 Oprava včerejší poznámky: rok v patičce **není** natvrdo, počítá se z data.
+
+## 16. 12. 2026 — Lupa ležela na textu v hledání (`e5a1b06`), nasazeno
+
+Při kontrole webu na mobilu: v hledání (slovník, oba výpisy realizací,
+hledání v administraci) začínal text pod ikonou lupy — „⌕ledat zkratku".
+
+Příčina nebyla v mobilu, ale v kaskádě, a stojí za zapamatování i jinde:
+`.hledani input` odsazovalo text o 2.6rem, ale o sedm řádků níž nastavuje
+obecné pravidlo pro vstupní pole `padding` ZKRATKOU (`0.8rem 1rem`). Obě mají
+specifičnost (0,1,1), takže vyhrálo to pozdější a levé odsazení spadlo zpátky
+na 1rem. Obě pravidla jsou přitom správně; špatně je jejich pořadí — proto to
+v kódu oko nevidí. **Zkratka `padding` později v souboru umlčí dřívější
+`padding-left`, i když to pravidlo vypadá „specifičtější".**
+
+Vada byla ve všech šířkách, ne jen na mobilu (16 px překryvu při 360 i 1009
+px). Oprava: `.hledani input[type="search"]` — specifičnost (0,2,1).
+
+Brána C-035 (`tests/test_css_hledani.py`) počítá VÝSLEDNÉ odsazení z kaskády
+(specifičnost, pak pořadí) a srovnává ho s geometrií ikony čtenou taky z CSS.
+Test typu „v souboru je padding-left" by tuhle vadu propustil. Zároveň hlídá,
+že na `.hledani` ani na padding vstupních polí nesahá žádný @media dotaz —
+kdyby začal, test si řekne o rozšíření místo aby mlčky měřil něco jiného.
+Ověřeno červeně na staré verzi: „text začíná na 16.0 px, ikona končí na 31.6".
+
+Nasazeno (`public/assets/style.css`): kopie na serveru před výměnou odpovídala
+předchozímu commitu, po výměně 1 z 1 bajtově odpovídá HEAD. Živě ve třech
+místech mezera 10 px mezi ikonou a textem, nový otisk CSS `e8b380d3`.
+
+Otevřené z téže kontroly, čeká na klienta: dlaždice na úvodu sekají text
+uprostřed slova (ořez na 3 řádky, pod 380 px na 2) a u „kotle." vyjde
+„kotle.…", tedy čtyři tečky. A Bauška s Týlou mají po správcově změně výřez
+na celé fotce — Bauškovi končí brada na hraně kolečka, Týlovi chybí vršek
+hlavy.
