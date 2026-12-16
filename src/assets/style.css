@@ -687,7 +687,10 @@ body.menu-otevreno .panel { opacity: 1; visibility: visible; transform: none; }
 .filtry-vpravo { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .hledani { position: relative; flex: 1; min-width: 200px; }
 .hledani svg { position: absolute; left: 0.85rem; top: 50%; transform: translateY(-50%); width: 18px; height: 18px; color: var(--břidlice); pointer-events: none; }
-.hledani input { padding-left: 2.6rem; }
+/* [type="search"] tu není pro parádu: obecné pravidlo pro vstupní pole o pár
+   řádků níž nastavuje padding ZKRATKOU, a se stejnou specifičností by vyhrálo
+   ono (stojí později) — text by začal pod lupou. Hlídá tests/test_css_hledani.py. */
+.hledani input[type="search"] { padding-left: 2.6rem; }
 .pocet-vysledku { font-size: 0.9rem; color: var(--břidlice); }
 
 /* ---------------------------------------------------------------- formuláře */
